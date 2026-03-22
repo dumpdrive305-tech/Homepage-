@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>New Tab</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #f2f2f7;
+  --white: #ffffff;
+  --text: #202124;
+  --subtext: #70757a;
+  --border: #dadce0;
+  --blue: #1a73e8;
+  --hover: #f1f3f4;
+  --shadow: 0 1px 3px rgba(60,64,67,0.12), 0 1px 2px rgba(60,64,67,0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #202124;
+    --white: #292a2d;
+    --text: #e8eaed;
+    --subtext: #9aa0a6;
+    --border: #3c4043;
+    --blue: #8ab4f8;
+    --hover: #35363a;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+}
+
+body {
+  font-family: 'Google Sans', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ntp-header {
+  width: 100%;
+  max-width: 600px;
+  padding: 16px 16px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.main {
+  width: 100%;
+  max-width: 600px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px;
+  padding-top: clamp(28px, 7vh, 72px);
+}
+
+.google-logo { margin-bottom: 24px; }
+.google-logo svg { width: 92px; height: 30px; }
+
+.search-bar {
+  width: 100%;
+  background: var(--white);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  padding: 0 4px 0 16px;
+  height: 52px;
+  margin-bottom: 28px;
+  cursor: text;
+  transition: box-shadow 0.2s;
+}
+.search-bar:focus-within { box-shadow: 0 1px 6px rgba(32,33,36,.28); }
+
+.search-bar input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+}
+.search-bar input::placeholder { color: var(--subtext); }
+
+.search-right { display: flex; align-items: center; gap: 2px; }
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--hover); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+.divider-v { width: 1px; height: 24px; background: var(--border); margin: 0 2px; }
+
+.shortcuts-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+.shortcut {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 4px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.15s;
+  position: relative;
+}
+.shortcut:active { background: var(--hover); }
+
+.sc-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.sc-icon img { width: 32px; height: 32px; object-fit: contain; }
+.sc-icon.fallback {
+  font-size: 22px; font-weight: 700; color: white;
+}
+
+.sc-label {
+  font-size: 12px; color: var(--subtext);
+  text-align: center;
+  max-width: 68px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.remove-badge {
+  display: none;
+  position: absolute; top: 6px; right: 6px;
+  width: 20px; height: 20px;
+  background: #5f6368;
+  border-radius: 50%;
+  align-items: center; justify-content: center;
+  color: white; font-size: 16px; line-height: 1;
+  z-index: 2;
+}
+.editing .remove-badge { display: flex; }
+.editing .shortcut { animation: wiggle 0.35s ease infinite alternate; }
+@keyframes wiggle {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
+}
+
+.add-sc {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 4px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.add-sc:active { background: var(--hover); }
+.add-sc-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 8px;
+}
+.add-sc-icon svg { width: 24px; height: 24px; fill: var(--subtext); }
+.add-sc-label { font-size: 12px; color: var(--subtext); }
+
+.bottom-space { height: 80px; }
+
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200; align-items: flex-end; justify-content: center;
+}
+.overlay.show { display: flex; }
+
+.sheet {
+  background: var(--white);
+  width: 100%; max-width: 600px;
+  border-radius: 20px 20px 0 0;
+  padding: 8px 0 32px;
+  animation: sheetUp 0.22s ease;
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 8px auto 20px;
+}
+.sheet h3 { font-size: 16px; font-weight: 500; color: var(--text); padding: 0 20px 16px; }
+.sheet input {
+  width: calc(100% - 40px);
+  margin: 0 20px 12px; display: block;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px; font-family: inherit;
+  color: var(--text); background: var(--bg); outline: none;
+}
+.sheet input:focus { border-color: var(--blue); }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 20px 0; }
+.sbtn { padding: 10px 20px; border-radius: 20px; border: none; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; }
+.sbtn-cancel { background: transparent; color: var(--blue); }
+.sbtn-save { background: var(--blue); color: white; }
+</style>
+</head>
+<body>
+
+<div class="main">
+
+  <div class="google-logo">
+    <svg viewBox="0 0 272 92" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#EA4335" d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
+      <path fill="#FBBC05" d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
+      <path fill="#4285F4" d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/>
+      <path fill="#34A853" d="M225 3v65h-9.5V3h9.5z"/>
+      <path fill="#EA4335" d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/>
+      <path fill="#4285F4" d="M35.29 41.41V32h31.24c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.03 9.66C16.32 69.35.36 53.89.36 35.29.36 16.69 16.32 1.23 34.82 1.23c10.51 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.01.05z"/>
+    </svg>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search or type URL" onkeydown="handleKey(event)" />
+    <div class="search-right">
+      <div class="divider-v"></div>
+      <button class="icon-btn" onclick="startVoice()">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z" fill="#4285f4"/>
+          <path d="M17.3 12c0 2.93-2.37 5.1-5.3 5.1S6.7 14.93 6.7 12H5c0 3.42 2.72 6.23 6 6.72V21h2v-2.28c3.28-.49 6-3.3 6-6.72h-1.7z" fill="#4285f4"/>
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="location.href='https://lens.google.com'">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="#EA4335" stroke-width="1.5" fill="none"/>
+          <circle cx="12" cy="12" r="4" fill="#4285F4" opacity=".7"/>
+          <circle cx="12" cy="12" r="2" fill="#34A853"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="shortcuts-grid" id="shortcutsGrid"></div>
+</div>
+
+<div class="bottom-space"></div>
+
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>Add shortcut</h3>
+    <input type="text" id="scName" placeholder="Name" />
+    <input type="url" id="scUrl" placeholder="URL (e.g. https://google.com)" />
+    <div class="sheet-actions">
+      <button class="sbtn sbtn-cancel" onclick="closeSheet()">Cancel</button>
+      <button class="sbtn sbtn-save" onclick="saveShortcut()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#4285f4','#ea4335','#fbbc05','#34a853','#ff6d00','#7b1fa2','#0288d1','#00796b'];
+const DEFAULTS = [
+  {name:'Google',url:'https://google.com'},
+  {name:'YouTube',url:'https://youtube.com'},
+  {name:'Facebook',url:'https://facebook.com'},
+  {name:'WhatsApp',url:'https://web.whatsapp.com'},
+  {name:'Instagram',url:'https://instagram.com'},
+  {name:'Gmail',url:'https://mail.google.com'},
+  {name:'Twitter',url:'https://twitter.com'},
+  {name:'Wikipedia',url:'https://wikipedia.org'},
+];
+
+let editMode = false;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem('sc')) || DEFAULTS; }
+  catch { return DEFAULTS; }
+}
+function save(sc) { localStorage.setItem('sc', JSON.stringify(sc)); }
+
+function favicon(url) {
+  try { return `https://www.google.com/s2/favicons?sz=64&domain=${new URL(url).hostname}`; }
+  catch { return ''; }
+}
+
+function colorFor(name) {
+  let h = 0;
+  for (let c of name) h = (h * 31 + c.charCodeAt(0)) % COLORS.length;
+  return COLORS[h];
+}
+
+function render() {
+  const grid = document.getElementById('shortcutsGrid');
+  const sc = load();
+  grid.innerHTML = '';
+  grid.className = 'shortcuts-grid' + (editMode ? ' editing' : '');
+
+  sc.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.className = 'shortcut';
+    a.href = editMode ? '#' : s.url;
+    if (editMode) a.onclick = (e) => { e.preventDefault(); removeAt(i); };
+
+    const iconId = 'ic' + i;
+    a.innerHTML = `
+      <div class="sc-icon" id="${iconId}">
+        <img src="${favicon(s.url)}"
+          onerror="this.style.display='none';var p=document.getElementById('${iconId}');p.classList.add('fallback');p.style.background='${colorFor(s.name)}';p.textContent='${s.name[0].toUpperCase()}'" />
+      </div>
+      <span class="sc-label">${s.name}</span>
+      <div class="remove-badge">×</div>
+    `;
+
+    let t;
+    a.addEventListener('touchstart', () => { t = setTimeout(() => { editMode = true; render(); }, 600); });
+    a.addEventListener('touchend', () => clearTimeout(t));
+    a.addEventListener('touchmove', () => clearTimeout(t));
+    grid.appendChild(a);
+  });
+
+  if (!editMode) {
+    const add = document.createElement('div');
+    add.className = 'add-sc';
+    add.onclick = openSheet;
+    add.innerHTML = `
+      <div class="add-sc-icon"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></div>
+      <span class="add-sc-label">Add shortcut</span>
+    `;
+    grid.appendChild(add);
+  } else {
+    const done = document.createElement('div');
+    done.className = 'add-sc';
+    done.onclick = () => { editMode = false; render(); };
+    done.innerHTML = `
+      <div class="add-sc-icon" style="background:#1a73e8">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+      <span class="add-sc-label" style="color:#1a73e8">Done</span>
+    `;
+    grid.appendChild(done);
+  }
+}
+
+function removeAt(i) {
+  const sc = load(); sc.splice(i, 1); save(sc); render();
+}
+
+function openSheet() {
+  document.getElementById('scName').value = '';
+  document.getElementById('scUrl').value = '';
+  document.getElementById('overlay').classList.add('show');
+  setTimeout(() => document.getElementById('scName').focus(), 300);
+}
+function closeSheet() { document.getElementById('overlay').classList.remove('show'); }
+function overlayClick(e) { if (e.target === document.getElementById('overlay')) closeSheet(); }
+
+function saveShortcut() {
+  let name = document.getElementById('scName').value.trim();
+  let url = document.getElementById('scUrl').value.trim();
+  if (!name || !url) return;
+  if (!url.startsWith('http')) url = 'https://' + url;
+  const sc = load(); sc.push({name, url}); save(sc); render(); closeSheet();
+}
+
+function handleKey(e) { if (e.key === 'Enter') doSearch(); }
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  if (/^https?:\/\//.test(q) || /^[\w-]+\.\w{2,}/.test(q)) {
+    location.href = q.startsWith('http') ? q : 'https://' + q;
+  } else {
+    location.href = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  }
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert('Voice search not supported on this browser');
+  const r = new SR(); r.lang = 'en-US';
+  r.onresult = e => { document.getElementById('searchInput').value = e.results[0][0].transcript; doSearch(); };
+  r.start();
+}
+
+render();
+</script>
+</body>
+</html>
